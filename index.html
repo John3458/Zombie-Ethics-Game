@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Secret Philosopher: Outbreak</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a tense, playful classroom game set in a zombie outbreak
+   IDEA printed argument cards dealt across a survivors' council table inside a barricaded mall
+   PICTURE the mall at night: boarded windows, red emergency light, a helicopter searchlight, a shambling horde
+   COLOUR night-city ground, paper-white cards with dark ink, emergency red accent, one colour per philosopher (shown privately)
+   TYPE Black Han Sans display (Latin + Hangul) + IBM Plex Sans KR text
+   LAYOUT host: top bar of code/phase/clocks, one wide column; phone: stacked, scenario then card hand */
+:root{color-scheme:dark;--bg:#111619;--deep:#0a0e10;--panel2:#1a2226;--line:#2f3c42;--ink:#eef0ec;--mute:#a9b4b4;--red:#ff4b3a;--sea:#8fd3a8;--paper:#f2eee4;--pink:#1d2326}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 'IBM Plex Sans KR',system-ui,sans-serif;overflow-x:clip;min-height:100vh;word-break:keep-all;overflow-wrap:break-word}
+button,input,select{font:inherit}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px max(4vw,16px);background:var(--deep);border-bottom:1px solid var(--line)}
+.brand{font-family:'Black Han Sans',sans-serif;font-size:20px;cursor:pointer;background:none;border:0;color:var(--ink);padding:0;text-align:left}
+.brand small{font-family:'IBM Plex Sans KR',sans-serif;font-size:13px;color:var(--mute);margin-left:8px;font-weight:600}
+.lang{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.lang button{background:none;border:0;color:var(--mute);padding:8px 14px;min-height:40px;cursor:pointer;font-weight:600;font-size:14px}
+.lang button[aria-pressed=true]{background:var(--ink);color:var(--deep)}
+main{max-width:1100px;margin:0 auto;padding:clamp(18px,3vw,36px) max(4vw,16px) 60px}
+h1,h2,h3{font-family:'Black Han Sans',sans-serif;font-weight:400;line-height:1.08;letter-spacing:-.01em;margin:0 0 12px;text-wrap:balance}
+h1{font-size:clamp(34px,6vw,56px)}
+h2{font-size:clamp(26px,4vw,38px)}
+h3{font-size:22px}
+p{margin:0 0 12px}
+.ko{display:block;color:var(--mute);font-size:.92em;margin-top:3px}
+.koi{color:var(--mute);font-weight:400;margin-left:6px;font-size:.9em}
+.muted{color:var(--mute)}
+.scene{width:100%;aspect-ratio:800/260;display:block;border-radius:18px;margin-bottom:22px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 20px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer;font-weight:700;text-align:center}
+.btn:hover{border-color:var(--sea)}
+.btn:focus-visible,.opt:focus-visible,.acard:focus-visible,.chip:focus-visible,input:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
+.btn.primary{background:var(--red);border-color:var(--red);color:#fff}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.panel{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:18px}
+label{display:block;font-weight:600;margin:14px 0 6px}
+input[type=text]{width:100%;min-height:48px;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--deep);color:var(--ink);font-size:16px}
+.codein{font-family:'Black Han Sans',sans-serif;font-size:28px!important;letter-spacing:.12em;text-transform:uppercase}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{min-width:52px;min-height:48px;border-radius:10px;border:1px solid var(--line);background:var(--deep);color:var(--ink);font-weight:700;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--sea);color:var(--deep);border-color:var(--sea)}
+.hbar{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;background:var(--deep);border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin-bottom:22px}
+.code{font-family:'Black Han Sans',sans-serif;font-size:30px;letter-spacing:.1em;color:var(--red);white-space:nowrap}
+.code small{display:block;font-family:'IBM Plex Sans KR',sans-serif;font-size:12px;letter-spacing:0;color:var(--mute);font-weight:600}
+.clocks{display:flex;gap:18px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+.clock{font-family:'Black Han Sans',sans-serif;font-size:30px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.clock.over{color:var(--red)}
+.clock small{display:block;font-family:'IBM Plex Sans KR',sans-serif;font-size:12px;color:var(--mute);white-space:nowrap}
+.steps{display:flex;gap:4px;flex-wrap:wrap}
+.steps i{display:block;width:16px;height:6px;border-radius:3px;background:var(--line)}
+.steps i.done{background:var(--sea)}
+.steps i.now{background:var(--red)}
+.nav{display:flex;gap:10px;margin-top:26px;flex-wrap:wrap}
+.opts{display:grid;gap:12px;margin-top:18px}
+.opt{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;align-items:start;background:var(--panel2);border:2px solid var(--line);border-radius:14px;padding:14px 16px;color:var(--ink);text-align:left;width:100%;font-size:17px}
+button.opt{cursor:pointer}
+.opt b{font-family:'Black Han Sans',sans-serif;font-size:30px;line-height:1;color:var(--sea);font-weight:400}
+.opt[aria-pressed=true]{border-color:var(--red);background:#2b1f1e}
+.opt[aria-pressed=true] b{color:var(--red)}
+.opts.small .opt{font-size:15px;padding:10px 12px;grid-template-columns:30px minmax(0,1fr)}
+.opts.small .opt b{font-size:22px}
+.dilemma{font-size:clamp(17px,2vw,21px);max-width:68ch}
+.hand{display:grid;gap:14px}
+.acard{position:relative;display:block;width:100%;text-align:left;background:var(--paper);color:var(--pink);border:3px solid transparent;border-radius:16px;padding:18px 18px 16px;cursor:pointer;box-shadow:0 6px 0 #00000066;font-size:17px;line-height:1.5}
+.acard .ko{color:#4a5359}
+.acard .tag{display:inline-block;font-weight:700;font-size:13px;background:var(--pink);color:var(--paper);border-radius:6px;padding:2px 8px;margin-bottom:8px}
+.acard[aria-pressed=true]{border-color:var(--red);transform:translateY(-3px)}
+.acard.big{font-size:clamp(19px,2.6vw,24px);cursor:default;padding:26px}
+.acard.flat{cursor:default;box-shadow:none}
+.rolecard{border-radius:20px;padding:24px;border:2px solid var(--line);background:var(--panel2)}
+.rolecard .em{width:76px;height:76px;margin-bottom:10px}
+.rolecard h2{margin-bottom:4px}
+.rolecard ul{margin:14px 0 0;padding-left:20px}
+.rolecard li{margin-bottom:10px}
+.cover{display:grid;place-items:center;text-align:center;min-height:300px;border:2px dashed var(--line);border-radius:20px;cursor:pointer;background:repeating-linear-gradient(135deg,#1a2226 0 14px,#151c1f 14px 28px);color:var(--ink);width:100%;padding:24px;font-size:18px}
+.stake{border:2px solid #b5c46a;background:#1f2618;border-radius:14px;padding:14px 16px;margin:14px 0}
+.stake b{color:#cfe07c}
+.seatlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:10px}
+.seat{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--panel2);color:var(--ink);text-align:left;font-size:16px}
+.seat b{font-family:'Black Han Sans',sans-serif;font-weight:400;font-size:22px;display:block}
+.seat.now{border:2px solid var(--red);background:#2b1f1e}
+.seat.done{opacity:.5}
+.flip{min-height:110px;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{min-height:44px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--deep);color:var(--ink);cursor:pointer;font-weight:600;font-size:14px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--deep)}
+.score{font-family:'Black Han Sans',sans-serif;font-size:clamp(56px,10vw,88px);line-height:1;color:var(--red)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.sheet{position:fixed;inset:0;background:#000b;display:grid;place-items:center;padding:16px;z-index:20}
+.sheet>div{max-width:560px;width:100%;max-height:90vh;overflow:auto}
+.note{font-size:14px;color:var(--mute);margin-top:10px}
+textarea{width:100%;min-height:220px;background:var(--deep);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px;font:14px/1.5 'IBM Plex Sans KR',sans-serif}
+.alarm{animation:blink 1.6s ease-in-out infinite}
+.sweep{transform-origin:640px 40px;animation:sweep 7s ease-in-out infinite alternate}
+@keyframes blink{50%{opacity:.25}}
+@keyframes sweep{from{transform:rotate(-10deg)}to{transform:rotate(14deg)}}
+@media(prefers-reduced-motion:reduce){.alarm,.sweep{animation:none}.acard[aria-pressed=true]{transform:none}}
+@media(max-width:640px){.hbar{grid-template-columns:minmax(0,1fr) auto;position:static}.hbar .steps{grid-column:1/-1;order:3}.clock{font-size:24px}.code{font-size:24px}.opt{grid-template-columns:38px minmax(0,1fr);font-size:16px}.opt b{font-size:24px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <button class="brand" id="home" type="button">Secret Philosopher: Outbreak<small>비밀 철학자: 아웃브레이크</small></button>
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" data-lang="en">EN</button>
+    <button type="button" data-lang="both">EN + 한국어</button>
+    <button type="button" data-lang="ko">한국어</button>
+  </div>
+</header>
+<main id="app"></main>
+<div id="sheet"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="em-U" viewBox="0 0 64 64"><path d="M32 8v44" stroke="#d89a26" stroke-width="4" stroke-linecap="round"/><path d="M12 18h40" stroke="#f2b134" stroke-width="4" stroke-linecap="round"/><path d="M4 38l8-20 8 20z" fill="#ffd36e"/><path d="M44 38l8-20 8 20z" fill="#ffd36e"/><path d="M2 38h20a10 6 0 0 1-20 0zM42 38h20a10 6 0 0 1-20 0z" fill="#f2b134"/><rect x="20" y="52" width="24" height="6" rx="3" fill="#d89a26"/></symbol>
+    <symbol id="em-K" viewBox="0 0 64 64"><rect x="14" y="6" width="36" height="52" rx="6" fill="#4aa8ff"/><rect x="14" y="6" width="36" height="10" rx="6" fill="#2f86db"/><path d="M22 26h20M22 34h20M22 42h14" stroke="#f2eee4" stroke-width="3" stroke-linecap="round"/></symbol>
+    <symbol id="em-H" viewBox="0 0 64 64"><path d="M32 56C10 40 4 30 8 20c4-10 18-12 24-2 6-10 20-8 24 2 4 10-2 20-24 36z" fill="#ff7f8e"/><path d="M18 20c2-4 6-5 9-4" stroke="#ffd0d6" stroke-width="3" stroke-linecap="round" fill="none"/></symbol>
+    <symbol id="em-S" viewBox="0 0 64 64"><path d="M32 6l22 8v16c0 14-9 24-22 28C19 54 10 44 10 30V14z" fill="#b5c46a"/><path d="M32 6l22 8v16c0 14-9 24-22 28z" fill="#8d9a4c"/><path d="M22 30l7 7 14-14" stroke="#1d2326" stroke-width="4" fill="none" stroke-linecap="round"/></symbol>
+    <symbol id="zed" viewBox="0 0 30 60"><circle cx="16" cy="8" r="6.5"/><path d="M10 16q6-3 12 0l3 22h-4l-1 20h-4l-1-16-2 16H9l1-20H7z"/><path d="M20 20l9 3-1 3-9-2z"/><path d="M12 21l8 6-1 2-8-4z"/></symbol>
+  </defs>
+</svg>
+
+<script>
+/* Secret Philosopher: Outbreak — bilingual content. Every idea comes from the IF101 class notes (Lessons 10–12, 23–25). */
+const SYS = {
+  U: {
+    name: { en: 'The Utilitarian', ko: '공리주의자' },
+    sub: { en: 'Bentham & Mill: the greatest happiness', ko: '벤담과 밀: 최대 행복' },
+    color: '#f2b134',
+    sheet: [
+      { en: 'Right = whatever creates the most happiness and the least pain for everyone.', ko: '옳은 행동 = 모든 사람에게 가장 큰 행복과 가장 적은 고통을 만드는 행동.' },
+      { en: 'Bentham: count it. How many people, how intense, how long? Saving five beats saving one.', ko: '벤담: 계산하라. 몇 명인지, 얼마나 강한지, 얼마나 오래가는지. 다섯 명을 구하는 것이 한 명보다 낫다.' },
+      { en: 'Mill: some pleasures are higher (thinking, dignity, meaning) than others (comfort, money).', ko: '밀: 어떤 쾌락(사고, 존엄, 의미)은 다른 쾌락(편안함, 돈)보다 더 높다.' }
+    ]
+  },
+  K: {
+    name: { en: 'Kant', ko: '칸트' },
+    sub: { en: 'Deontology: duty and dignity', ko: '의무론: 의무와 존엄' },
+    color: '#4aa8ff',
+    sheet: [
+      { en: 'Never treat a person merely as a tool. Every person has dignity.', ko: '사람을 단지 도구(수단)로 대하지 마라. 모든 사람에게는 존엄이 있다.' },
+      { en: 'Test your rule: what if everyone did it? If the rule destroys itself, it is wrong.', ko: '규칙을 시험하라: 모두가 그렇게 하면? 규칙이 스스로 무너지면 그것은 틀렸다.' },
+      { en: 'Motive matters, not results. Lying is always wrong, but carefully true words are not a lie.', ko: '중요한 것은 결과가 아니라 동기다. 거짓말은 언제나 잘못이지만, 신중하게 고른 참인 말은 거짓말이 아니다.' }
+    ]
+  },
+  H: {
+    name: { en: 'Hume', ko: '흄' },
+    sub: { en: 'Sentimentalism: feeling and sympathy', ko: '감정주의: 감정과 공감' },
+    color: '#ff7f8e',
+    sheet: [
+      { en: '"Reason is the slave of the passions." Your feeling of approval or disapproval IS the moral judgment.', ko: '"이성은 감정의 노예다." 승인과 불승인의 감정이 곧 도덕적 판단이다.' },
+      { en: 'Sympathy: feel what others feel.', ko: '공감: 다른 사람이 느끼는 것을 함께 느껴라.' },
+      { en: 'Judge the character and motives behind an act. We naturally admire kindness, gratitude and honesty.', ko: '행동 뒤에 있는 성품과 동기를 판단하라. 우리는 자연스럽게 친절, 감사, 정직을 존경한다.' }
+    ]
+  },
+  S: {
+    name: { en: 'The Soldier', ko: '솔저' },
+    sub: { en: 'Soldier mindset: answer first, reasons later', ko: '군인 마인드셋: 결론 먼저, 이유는 나중에' },
+    color: '#b5c46a',
+    sheet: [
+      { en: 'You follow no philosopher. You decided your answer first (your secret stake) and only pretend to reason.', ko: '너는 어떤 철학자도 따르지 않는다. 답을 먼저 정해 놓고 (비밀 이해관계) 생각하는 척만 한다.' },
+      { en: 'Borrow any style to sound reasonable. Hide your self-interest.', ko: '아무 말투나 빌려서 합리적으로 보이게 하라. 네 이익은 숨겨라.' },
+      { en: 'You win if most players fail to guess that you are the Soldier.', ko: '대부분의 플레이어가 네가 솔저라는 걸 맞히지 못하면 네가 이긴다.' }
+    ]
+  }
+};
+
+const GOAL = {
+  real: { en: 'Each round, read the ONE card that truly fits your philosopher. The other two are traps. Listen to everyone and work out who is who, especially the Soldier.', ko: '매 라운드, 네 철학자에게 진짜로 맞는 카드 한 장을 읽어라. 나머지 두 장은 함정이다. 모두의 말을 듣고 누가 누구인지, 특히 솔저가 누구인지 알아내라.' },
+  soldier: { en: 'Push your secret stake each round without getting caught. Your cards use fallacies, so sound confident.', ko: '들키지 않고 매 라운드 비밀 이해관계를 밀어붙여라. 네 카드에는 오류가 들어 있으니 자신 있게 말하라.' }
+};
+
+const STORY = {
+  en: 'Day 40 of the zombie outbreak. Thirty survivors are barricaded inside Hanbit Mall. You are the shelter council. Each of you secretly reasons like one philosopher, and one of you is only pretending to reason at all.',
+  ko: '좀비 사태 40일째. 생존자 서른 명이 한빛 쇼핑몰 안에 바리케이드를 치고 숨어 있다. 여러분은 쉼터 의회다. 각자 비밀리에 한 철학자처럼 생각하며, 그중 한 명은 생각하는 척만 하고 있다.'
+};
+
+const ROUNDS = [
+  {
+    title: { en: 'Round 1 · The Last Helicopter', ko: '1라운드 · 마지막 헬리콥터' },
+    text: {
+      en: 'A military pilot radios the mall: he can fly all thirty survivors to a safe island at dawn, but only if the council confirms nobody has been bitten. One infected passenger could bring the whole helicopter down. Last night Jiho, 19, came back with a scratch on his arm. It might be fence wire. It might be a bite. Nobody can know until tomorrow.',
+      ko: '군 조종사가 쇼핑몰에 무전을 보냈다: 새벽에 생존자 서른 명 모두를 안전한 섬으로 데려갈 수 있지만, 의회가 물린 사람이 아무도 없다고 확인해야만 한다. 감염자 한 명이 헬리콥터 전체를 추락시킬 수 있기 때문이다. 어젯밤 열아홉 살 지호가 팔에 긁힌 상처를 입고 돌아왔다. 철조망에 긁혔을 수도, 물린 것일 수도 있다. 내일까지는 아무도 알 수 없다.'
+    },
+    opts: {
+      A: { en: 'Tell the pilot: "Nobody is bitten."', ko: '조종사에게 말한다: "물린 사람은 없습니다."' },
+      B: { en: 'Tell him the truth about Jiho\'s scratch, even if he cancels.', ko: '비행이 취소되더라도 지호의 상처에 대해 사실대로 말한다.' },
+      C: { en: 'Say only carefully true words: "Nobody here is showing any symptoms."', ko: '신중하게 참인 말만 한다: "여기에 증상을 보이는 사람은 아무도 없습니다."' }
+    },
+    stake: { opt: 'A', en: 'You cannot survive another week in this mall. You want A, whatever it takes.', ko: '너는 이 쇼핑몰에서 일주일도 더 못 버틴다. 무슨 수를 써서라도 A를 원한다.' },
+    cards: {
+      U: [
+        { o: 'A', en: 'Thirty people rescued versus a small chance the scratch is a bite. Count the lives: the numbers are on the side of getting everyone out.', ko: '구조되는 서른 명 vs 상처가 물린 자국일 작은 가능성. 생명을 세어 보라: 숫자는 모두를 탈출시키는 쪽에 있다.' },
+        { o: 'A', en: 'Think about duration. If the flight is cancelled, thirty people face weeks more of fear, hunger and attacks. That is an enormous amount of pain to prevent.', ko: '지속 시간을 생각하라. 비행이 취소되면 서른 명이 몇 주 더 공포, 배고픔, 공격을 겪는다. 막아야 할 엄청난 고통이다.' },
+        { o: 'A', en: 'Life in this mall is hiding, not living. On that island people can study, create and raise children again. Those are higher pleasures worth reaching for.', ko: '이 쇼핑몰에서의 삶은 사는 것이 아니라 숨는 것이다. 그 섬에서는 다시 배우고, 창조하고, 아이를 키울 수 있다. 그것이 추구할 가치가 있는 더 높은 쾌락이다.' }
+      ],
+      K: [
+        { o: 'B', en: 'Imagine everyone lied whenever the truth was inconvenient. Nobody\'s word, not even "nobody is bitten", would mean anything. A rule that destroys itself cannot be right.', ko: '모두가 진실이 불편할 때마다 거짓말을 한다고 상상해 보라. "물린 사람이 없다"는 말을 포함해 누구의 말도 의미가 없어질 것이다. 스스로 무너지는 규칙은 옳을 수 없다.' },
+        { o: 'B', en: 'Lying to the pilot uses him as a tool to get our seats. He is risking his life too, and he has the right to decide knowing the truth.', ko: '조종사에게 거짓말하는 것은 우리 자리를 얻기 위해 그를 도구로 쓰는 것이다. 그도 목숨을 걸고 있으며, 진실을 알고 결정할 권리가 있다.' },
+        { o: 'C', en: 'If we cannot tell him everything, we must at least never lie. "Nobody is showing symptoms" is true. Carefully true words still respect honesty.', ko: '모든 것을 말할 수 없다면, 적어도 거짓말은 절대 하지 말아야 한다. "증상을 보이는 사람은 없다"는 참이다. 신중하게 고른 참인 말은 여전히 정직을 존중한다.' }
+      ],
+      H: [
+        { o: 'A', en: 'Look at Jiho: nineteen, terrified, holding his arm. Imagine leaving all thirty of us behind over a scratch. Your sympathy is shouting what matters.', ko: '지호를 보라: 열아홉 살, 겁에 질려 팔을 붙잡고 있다. 긁힌 상처 하나 때문에 서른 명 모두가 남겨지는 장면을 상상해 보라. 너의 공감이 무엇이 중요한지 외치고 있다.' },
+        { o: 'B', en: 'Think about character. We admire people who are honest with those risking their lives for us, and we would feel disgust at a council that tricks its rescuer.', ko: '성품을 생각하라. 우리는 우리를 위해 목숨을 거는 사람에게 정직한 사람을 존경하고, 구조자를 속이는 의회에는 혐오를 느낄 것이다.' },
+        { o: 'B', en: 'Notice the knot in your stomach when you imagine saying "nobody is bitten." That feeling of disapproval is the real moral judgment; the arguments come after.', ko: '"물린 사람은 없습니다"라고 말하는 상상을 할 때 속이 뒤틀리는 느낌에 주목하라. 그 불승인의 감정이 진짜 도덕적 판단이고, 논리는 나중에 따라온다.' }
+      ],
+      S: [
+        { o: 'A', en: 'Everyone lies in an apocalypse. That is just how survival works now, so it is fine.', ko: '종말에서는 다들 거짓말해. 이제 생존이란 원래 그런 거니까 괜찮아.', f: { en: 'is–ought fallacy', ko: '존재-당위 오류' } },
+        { o: 'A', en: 'If we tell the truth, the pilot leaves, the infected break in, and every single one of us dies here. Is that what you want?', ko: '사실대로 말하면 조종사는 떠나고, 감염자들이 쳐들어오고, 우리 모두 여기서 죽어. 그걸 원해?', f: { en: 'slippery slope / appeal to fear', ko: '미끄러운 경사 / 공포에 호소' } }
+      ]
+    }
+  },
+  {
+    title: { en: 'Round 2 · The Decoy', ko: '2라운드 · 미끼' },
+    text: {
+      en: 'The helicopter never came. A horde of hundreds is pressing on the east gate, and it will break by nightfall. Someone could ride a motorbike out the back, making noise to lead the horde away. The rider would almost certainly not come back. Daeho, a quiet newcomer who arrived three days ago, is the best rider. He refuses to go.',
+      ko: '헬리콥터는 오지 않았다. 수백 명의 감염자 무리가 동쪽 문을 밀어붙이고 있고, 해 질 녘이면 문이 무너진다. 누군가 오토바이를 타고 뒷문으로 나가 소음을 내면 무리를 다른 곳으로 유인할 수 있다. 그 사람은 거의 확실히 돌아오지 못한다. 사흘 전에 온 조용한 신입 대호가 오토바이를 가장 잘 탄다. 그는 가기를 거부한다.'
+    },
+    opts: {
+      A: { en: 'Send Daeho anyway. He has the best chance, and the council can force him.', ko: '그래도 대호를 보낸다. 성공 가능성이 가장 높고, 의회는 그를 강제할 수 있다.' },
+      B: { en: 'Only a true volunteer goes. If no one volunteers, everyone fights at the gate together.', ko: '진짜 자원자만 간다. 아무도 자원하지 않으면 모두 함께 문에서 싸운다.' },
+      C: { en: 'Every adult draws lots, the council included, under a rule everyone agrees to first.', ko: '의회를 포함한 모든 성인이 제비를 뽑는다. 모두가 먼저 그 규칙에 동의한다.' }
+    },
+    stake: { opt: 'A', en: 'You are an adult who would be in the lottery, and you cannot ride. You want A.', ko: '너는 제비뽑기에 들어가는 성인이고, 오토바이를 탈 줄 모른다. 너는 A를 원한다.' },
+    cards: {
+      U: [
+        { o: 'A', en: 'Daeho is the best rider, so sending him gives the plan its best chance, and even gives him his best chance of surviving. That means the least total death and pain.', ko: '대호가 가장 잘 타니까, 그를 보내면 계획이 성공할 가능성이 가장 높고, 그 자신이 살아남을 가능성도 가장 높다. 전체 죽음과 고통이 가장 적어진다.' },
+        { o: 'A', en: 'One person at risk versus thirty people at a breaking gate. A fight at the gate could kill many of us. The numbers point one way.', ko: '위험에 처한 한 명 vs 무너지는 문 앞의 서른 명. 문에서 싸우면 많은 사람이 죽을 수 있다. 숫자는 한쪽을 가리킨다.' },
+        { o: 'C', en: 'Even when we chase the greatest happiness, we should not crush one person just because he is new. A lottery spreads the risk fairly.', ko: '최대 행복을 추구할 때도, 신입이라는 이유로 한 사람을 짓밟아서는 안 된다. 제비뽑기는 위험을 공정하게 나눈다.' }
+      ],
+      K: [
+        { o: 'B', en: 'Forcing Daeho out turns him into a tool for the rest of us. His dignity does not disappear because he is new or because thirty is more than one.', ko: '대호를 강제로 내보내는 것은 그를 나머지 사람들을 위한 도구로 만드는 것이다. 그가 신입이라고, 서른이 하나보다 많다고 해서 그의 존엄이 사라지지는 않는다.' },
+        { o: 'B', en: 'What if every group forced its newest member to die whenever it was in danger? No one could ever trust a group again. That rule cannot apply to everyone.', ko: '모든 집단이 위험할 때마다 가장 새로운 사람을 죽게 만든다면? 누구도 다시는 집단을 믿을 수 없을 것이다. 그 규칙은 모두에게 적용될 수 없다.' },
+        { o: 'C', en: 'If everyone freely agrees to the same rule before the draw, each person is treated as someone who chose that rule, not as a tool picked by others.', ko: '모두가 뽑기 전에 같은 규칙에 자유롭게 동의한다면, 각자는 남이 고른 도구가 아니라 그 규칙을 스스로 선택한 사람으로 대우받는다.' }
+      ],
+      H: [
+        { o: 'B', en: 'Picture Daeho\'s face as we push him toward the door. Our sympathy makes that scene unbearable, and that feeling is the moral answer.', ko: '대호를 문 쪽으로 떠밀 때의 그의 얼굴을 떠올려 보라. 우리의 공감은 그 장면을 견딜 수 없게 만든다. 그 감정이 도덕적 답이다.' },
+        { o: 'C', en: 'People naturally approve of fairness and disapprove of picking on the outsider. A lottery everyone shares is something the whole shelter can feel right about.', ko: '사람들은 자연스럽게 공정함을 승인하고, 외부인을 희생양으로 삼는 것을 못마땅해한다. 모두가 위험을 나누는 제비뽑기는 쉼터 전체가 옳다고 느낄 수 있는 방법이다.' },
+        { o: 'B', en: 'We naturally admire kindness given freely. We would feel gratitude to a volunteer forever, but only shame about a forced rider.', ko: '우리는 자유롭게 베푼 친절을 자연스럽게 존경한다. 자원자에게는 영원히 감사하겠지만, 강제로 보낸 사람에게는 부끄러움만 느낄 것이다.' }
+      ],
+      S: [
+        { o: 'A', en: 'We do not even know Daeho. Strangers like him are probably dangerous anyway. He is not really one of us.', ko: '우린 대호를 알지도 못해. 저런 낯선 사람들은 아마 위험할 거야. 진짜 우리 사람이 아니잖아.', f: { en: 'ad hominem / hasty generalization', ko: '인신공격 / 성급한 일반화' } },
+        { o: 'A', en: 'Look around: almost everyone here already thinks Daeho should go. When most people agree, that is the right answer.', ko: '봐, 여기 거의 모두가 이미 대호가 가야 한다고 생각해. 대부분이 동의하면 그게 정답이야.', f: { en: 'appeal to the people', ko: '대중에 호소' } }
+      ]
+    }
+  }
+];
+
+const RULES = [
+  { en: 'Each of you secretly gets a philosopher on your phone. Keep your screen private.', ko: '각자 휴대폰으로 비밀 철학자를 받는다. 화면을 남에게 보여 주지 마라.' },
+  { en: 'Each round: read the dilemma → pick the ONE card that fits your philosopher (two are traps) → read it aloud when your seat is called → discuss → vote by show of hands.', ko: '매 라운드: 딜레마를 읽는다 → 네 철학자에게 맞는 카드 한 장을 고른다 (두 장은 함정) → 자리가 불리면 소리 내어 읽는다 → 토론 → 손을 들어 투표.' },
+  { en: 'Never say your philosopher\'s name.', ko: '철학자 이름을 절대 말하지 마라.' },
+  { en: 'One player is the Soldier: they decided their answer first and only pretend to reason. Listen for fallacies.', ko: '한 명은 솔저다: 답을 먼저 정해 놓고 생각하는 척만 한다. 오류(fallacy)를 잘 들어라.' },
+  { en: 'After 2 rounds, guess everyone\'s role. +1 point for each correct guess. The Soldier wins if most players do not catch them.', ko: '2라운드 후 모두의 역할을 맞혀라. 맞힐 때마다 +1점. 대부분이 솔저를 못 잡으면 솔저가 이긴다.' }
+];
+
+const LOG = [
+  { en: 'For each round, which option would the Utilitarian, Kant and Hume each choose, and why?', ko: '각 라운드에서 공리주의자, 칸트, 흄은 각각 어떤 선택지를 골랐을까? 그 이유는?' },
+  { en: 'Whom did you guess correctly or wrongly, and what words gave them away? Which fallacy did the Soldier use?', ko: '누구를 맞혔고 누구를 틀렸는가? 어떤 말이 단서가 되었는가? 솔저는 어떤 오류를 사용했는가?' },
+  { en: 'Which option would YOU choose in each round, and which philosopher does your choice match?', ko: '각 라운드에서 너라면 어떤 선택지를 고르겠는가? 그 선택은 어떤 철학자와 맞는가?' }
+];
+
+</script>
+<script>
+{
+const app = document.getElementById('app');
+const sheet = document.getElementById('sheet');
+const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let lang = store('spo-lang') || 'both';
+let view = store('spo-view') || 'home';
+let H = store('spo-host') || null;
+let P = store('spo-player') || null;
+let ui = { roleOpen: false, pick: null };
+const NR = ROUNDS.length;
+
+/* bilingual text */
+const T = o => lang === 'en' ? o.en : lang === 'ko' ? o.ko : `${o.en}<span class="ko">${o.ko}</span>`;
+const Ti = o => lang === 'en' ? o.en : lang === 'ko' ? o.ko : `${o.en}<span class="koi">${o.ko}</span>`;
+const t = (en, ko) => T({ en, ko });
+const ti = (en, ko) => Ti({ en, ko });
+
+/* deterministic engine: every device derives the same roles and hands from the game code, so no server is needed */
+const fnv = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+const rng = seed => { let a = seed || 1; return () => { a = a + 0x6D2B79F5 | 0; let x = Math.imul(a ^ a >>> 15, 1 | a); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; }; };
+const shuf = (arr, r) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const BASE = { 4: 'UKHS', 5: 'UUKHS', 6: 'UUKKHS', 7: 'UUKKHHS', 8: 'UUUKKHHS' };
+const SYSKEYS = ['U', 'K', 'H', 'S'];
+const validCode = c => /^[A-Z]{4}[4-8]$/.test(c);
+const nOf = c => +c[4];
+const roles = c => shuf([...BASE[nOf(c)]], rng(fnv(c + '|roles')));
+const copyIdx = (rs, s) => { let k = 0; for (let i = 0; i < s; i++) if (rs[i] === rs[s]) k++; return k; };
+const cardsOf = (r, sys) => ROUNDS[r].cards[sys].map((c, i) => ({ ...c, sys, id: r + sys + i }));
+const cardById = id => { const r = +id[0], sys = id[1], i = +id.slice(2); return { ...ROUNDS[r].cards[sys][i], sys, id }; };
+function hand(code, seat, r) {
+  const rs = roles(code), sys = rs[seat], g = rng(fnv(code + '|h|' + r + '|' + seat));
+  let h;
+  if (sys === 'S') {
+    const other = ['U', 'K', 'H'][Math.floor(g() * 3)], pool = cardsOf(r, other);
+    h = [...cardsOf(r, 'S'), pool[Math.floor(g() * pool.length)]];
+  } else {
+    const ownPool = shuf(cardsOf(r, sys), rng(fnv(code + '|own|' + r + '|' + sys)));
+    const own = ownPool[copyIdx(rs, seat) % ownPool.length];
+    const two = shuf(SYSKEYS.filter(x => x !== sys), g).slice(0, 2);
+    h = [own, ...two.map(x => { const p = cardsOf(r, x); return p[Math.floor(g() * p.length)]; })];
+  }
+  return shuf(h, g);
+}
+const newCode = n => { const L = 'ABCDEFGHJKLMNPRSTUVWXYZ'; let s = ''; for (let i = 0; i < 4; i++) s += L[Math.floor(Math.random() * L.length)]; return s + n; };
+const sysName = k => Ti(SYS[k].name);
+const emblem = (k, size = 76) => `<svg class="em" width="${size}" height="${size}" aria-hidden="true"><use href="#em-${k}"/></svg>`;
+const fmt = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const AUTO = 90;
+
+const SCENE = `<svg class="scene" viewBox="0 0 800 260" preserveAspectRatio="xMidYMax slice" role="img" aria-label="A barricaded mall at night with a red emergency light, a helicopter searchlight and a horde outside">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#07090b"/><stop offset="1" stop-color="#2a2422"/></linearGradient>
+<linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6d0" stop-opacity=".5"/><stop offset="1" stop-color="#fff6d0" stop-opacity="0"/></linearGradient>
+<radialGradient id="glow"><stop offset="0" stop-color="#ff4b3a" stop-opacity=".7"/><stop offset="1" stop-color="#ff4b3a" stop-opacity="0"/></radialGradient></defs>
+<rect width="800" height="260" fill="url(#sky)"/>
+<circle cx="110" cy="52" r="26" fill="#e9e4d4"/><circle cx="100" cy="46" r="5" fill="#cfc8b4"/><circle cx="118" cy="60" r="4" fill="#cfc8b4"/>
+<path d="M0 150h40v-40h30v20h26v-56h34v76h20v-30h40v30" fill="#151a1d"/><path d="M640 150v-60h36v30h30v-70h40v100h54" fill="#151a1d"/>
+<polygon class="sweep" points="640,40 590,250 700,250" fill="url(#beam)"/>
+<g transform="translate(612 26)"><ellipse cx="28" cy="14" rx="22" ry="9" fill="#2c3336"/><path d="M48 12h40v4H48z" fill="#2c3336"/><path d="M84 6v14" stroke="#2c3336" stroke-width="3"/><path d="M6 2h46" stroke="#3a4246" stroke-width="2"/><path d="M28 2v4" stroke="#3a4246" stroke-width="2"/><ellipse cx="20" cy="12" rx="7" ry="4" fill="#8fd3a8" opacity=".5"/></g>
+<rect x="210" y="92" width="380" height="130" fill="#2b2f31"/><rect x="210" y="92" width="380" height="16" fill="#3a3f41"/><rect x="400" y="92" width="190" height="130" fill="#000" opacity=".18"/>
+<rect x="320" y="70" width="160" height="26" rx="3" fill="#1c2022"/><text x="400" y="89" text-anchor="middle" font-family="Black Han Sans, sans-serif" font-size="17" fill="#6e7a7c" letter-spacing="2">HANBIT MALL</text>
+<circle class="alarm" cx="300" cy="86" r="40" fill="url(#glow)"/><rect x="293" y="78" width="14" height="12" rx="3" fill="#ff4b3a" class="alarm"/>
+${[230, 290, 350, 450, 510].map(x => `<rect x="${x}" y="124" width="44" height="40" fill="#11161a"/><rect x="${x + 2}" y="126" width="40" height="36" fill="#3d2f22" opacity=".0"/><path d="M${x - 3} 132l50 12M${x - 3} 152l50-14" stroke="#7a5a3a" stroke-width="6"/>`).join('')}
+<rect x="378" y="170" width="44" height="52" fill="#11161a"/><path d="M372 180h56M372 198h56M372 214h56" stroke="#7a5a3a" stroke-width="7"/>
+<rect x="0" y="222" width="800" height="38" fill="#1a1d1e"/>
+${Array.from({ length: 14 }, (_, i) => { const x = 20 + i * 57 + ((i * 37) % 23), s = .55 + ((i * 7) % 5) / 12, y = 226 - 60 * s; return `<use href="#zed" x="${x}" y="${y}" width="${30 * s}" height="${60 * s}" fill="${i % 3 ? '#0c0f10' : '#202628'}"/>`; }).join('')}
+${Array.from({ length: 9 }, (_, i) => { const x = 60 + i * 88 + ((i * 29) % 31), s = .9 + ((i * 3) % 4) / 10; return `<use href="#zed" x="${x}" y="${262 - 60 * s}" width="${30 * s}" height="${60 * s}" fill="#050607"/>`; }).join('')}
+</svg>`;
+
+function save() { store('spo-view', view); store('spo-host', H); store('spo-player', P); store('spo-lang', lang); }
+function go(v) { view = v; ui.roleOpen = false; ui.pick = null; save(); render(); window.scrollTo(0, 0); }
+
+/* ---------- HOME ---------- */
+function vHome() {
+  return `${SCENE}
+  <h1>${t('Secret Philosopher: Outbreak', '비밀 철학자: 아웃브레이크')}</h1>
+  <p class="dilemma">${T(STORY)}</p>
+  <div class="grid2" style="margin-top:22px">
+    <div class="panel"><h3>${t('I am running the game', '게임 진행자예요')}</h3><p class="muted">${t('Share this screen on the call. You control the rounds, timers and the final reveal.', '화상 통화에서 이 화면을 공유하세요. 라운드, 타이머, 최종 공개를 진행합니다.')}</p><div class="row"><button class="btn primary" data-act="host-new">${ti('Host a game', '게임 열기')}</button>${H ? `<button class="btn" data-act="host-resume">${ti('Resume ' + esc(H.code), esc(H.code) + ' 이어하기')}</button>` : ''}</div></div>
+    <div class="panel"><h3>${t('I am a player', '플레이어예요')}</h3><p class="muted">${t('Open this page on your phone and enter the code on the host\'s screen.', '휴대폰에서 이 페이지를 열고 진행자 화면의 코드를 입력하세요.')}</p><div class="row"><button class="btn primary" data-act="join">${ti('Join a game', '게임 참가')}</button>${P ? `<button class="btn" data-act="player-resume">${ti('Back to my game', '내 게임으로')}</button>` : ''}</div></div>
+  </div>`;
+}
+
+/* ---------- HOST ---------- */
+function phasesFor(n) {
+  const ph = [{ k: 'lobby' }, { k: 'rules', d: 90 }];
+  for (let r = 0; r < NR; r++) ph.push({ k: 'story', r, d: 60 }, { k: 'cards', r, d: 30 + n * 20 }, { k: 'discuss', r, d: 120 }, { k: 'vote', r, d: 30 });
+  ph.push({ k: 'guess', d: 90 }, { k: 'reveal', d: 120 }, { k: 'log' });
+  return ph;
+}
+function vHostSetup() {
+  const n = ui.n || 7, names = ui.names || [];
+  return `<h2>${t('Set up your table', '테이블 설정')}</h2>
+  <p class="muted">${t('How many players besides you? (A table of 7–8 students usually means 6 or 7.)', '나를 제외한 플레이어는 몇 명인가요? (테이블당 7~8명이면 보통 6명 또는 7명)')}</p>
+  <div class="seg" role="group">${[4, 5, 6, 7, 8].map(k => `<button type="button" data-act="setn" data-v="${k}" aria-pressed="${k === n}">${k}</button>`).join('')}</div>
+  <label>${ti('Player names by seat (optional, helps you call turns)', '좌석별 이름 (선택, 차례 부르기에 도움)')}</label>
+  <div class="seatlist">${Array.from({ length: n }, (_, i) => `<div><label for="nm${i}" style="margin:0 0 4px">${ti('Seat ' + (i + 1), (i + 1) + '번 자리')}</label><input type="text" id="nm${i}" data-name="${i}" value="${esc(names[i] || '')}" maxlength="20"></div>`).join('')}</div>
+  <div class="nav"><button class="btn primary" data-act="host-create">${ti('Create game code', '게임 코드 만들기')}</button></div>`;
+}
+const seatLabel = i => `${ti('Seat ' + (i + 1), (i + 1) + '번')}${H.names[i] ? ' · ' + esc(H.names[i]) : ''}`;
+const optList = (R, cls = '') => `<div class="opts ${cls}">${['A', 'B', 'C'].map(o => `<div class="opt"><b>${o}</b><span>${T(R.opts[o])}</span></div>`).join('')}</div>`;
+function vHost() {
+  const ph = phasesFor(H.n), p = ph[H.i];
+  const steps = ph.map((x, j) => `<i class="${j < H.i ? 'done' : j === H.i ? 'now' : ''}"></i>`).join('');
+  const bar = `<div class="hbar"><div class="code"><small>${ti('Game code', '게임 코드')}</small>${esc(H.code)}</div>
+  <div class="steps" aria-hidden="true">${steps}</div>
+  <div class="clocks">${p.d ? `<div class="clock" data-clock="phase"><small>${ti('This step', '이 단계')}</small><span class="v">0:00</span></div>` : ''}${H.start ? `<div class="clock" data-clock="game"><small>${ti('Game time / 20:00', '게임 시간 / 20:00')}</small><span class="v">0:00</span></div>` : ''}</div></div>`;
+  let body = '';
+  const R = p.r !== undefined ? ROUNDS[p.r] : null;
+  if (p.k === 'lobby') {
+    body = `${SCENE}<h2>${t('Join the shelter council', '쉼터 의회에 참가하세요')}</h2>
+    <ol class="dilemma"><li>${t('Open this same page on your own phone.', '본인 휴대폰으로 같은 페이지를 여세요.')}</li><li>${t('Tap "Join a game" and enter the code ', '"게임 참가"를 누르고 코드를 입력하세요: ')}<b style="color:var(--red)">${esc(H.code)}</b></li><li>${t('Choose your seat number below, then read your secret role. Show it to no one.', '아래 자리 번호를 고르고 비밀 역할을 읽으세요. 아무에게도 보여 주지 마세요.')}</li></ol>
+    <div class="seatlist">${Array.from({ length: H.n }, (_, i) => `<div class="seat"><b>${i + 1}</b>${H.names[i] ? esc(H.names[i]) : `<span class="muted">${ti('open seat', '빈 자리')}</span>`}</div>`).join('')}</div>`;
+  } else if (p.k === 'rules') {
+    body = `<h2>${t('How to play', '게임 방법')}</h2><p class="dilemma">${T(STORY)}</p><ol class="dilemma">${RULES.map(x => `<li style="margin-bottom:12px">${T(x)}</li>`).join('')}</ol>`;
+  } else if (p.k === 'story') {
+    body = `<h2>${T(R.title)}</h2><p class="dilemma">${T(R.text)}</p>${optList(R)}`;
+  } else if (p.k === 'cards') {
+    const start = (p.r * 3) % H.n, order = Array.from({ length: H.n }, (_, j) => (start + j) % H.n), cur = H.turn;
+    body = `<h2>${t('Argument cards', '논증 카드')}</h2><p class="dilemma">${t('First, everyone picks ONE card on their phone. Then, when your seat is called, read it aloud. Everyone else: listen for clues, and for the Soldier.', '먼저 모두 휴대폰에서 카드 한 장을 고르세요. 그다음 자리가 불리면 소리 내어 읽으세요. 나머지는 단서와 솔저를 찾으며 들으세요.')}</p>
+    ${cur < H.n ? `<div class="panel" style="border-color:var(--red);margin:16px 0"><div class="row" style="justify-content:space-between"><div><span class="muted">${ti('Now speaking', '발언 중')}</span><h2 style="margin:4px 0 0">${seatLabel(order[cur])}</h2></div><div class="clock" data-clock="turn"><small>${ti('Turn', '차례')}</small><span class="v">0:20</span></div></div></div>` : `<div class="panel" style="margin:16px 0"><h3 style="margin:0">${t('All cards played. Move on to the discussion.', '모든 카드가 나왔습니다. 토론으로 넘어가세요.')}</h3></div>`}
+    <div class="seatlist">${order.map((s, j) => `<div class="seat ${j === cur ? 'now' : j < cur ? 'done' : ''}"><b>${j + 1}</b>${seatLabel(s)}</div>`).join('')}</div>
+    <div class="nav">${cur < H.n ? `<button class="btn primary" data-act="turn-next">${ti('Next speaker', '다음 사람')}</button>` : ''}<button class="btn" data-act="turn-back" ${cur === 0 ? 'disabled' : ''}>${ti('Previous speaker', '이전 사람')}</button></div>`;
+  } else if (p.k === 'discuss') {
+    body = `<h2>${t('Open discussion', '자유 토론')}</h2><p class="dilemma">${t('Two minutes. Which option is right? Who sounded like whom? Who sounded suspicious?', '2분. 어떤 선택지가 옳은가? 누가 누구처럼 들렸나? 누가 수상했나?')}</p>${optList(R)}`;
+  } else if (p.k === 'vote') {
+    const v = H.votes[p.r];
+    body = `<h2>${t('Council vote', '의회 투표')}</h2><p class="dilemma">${t('Count a show of hands for each option, then tap the winner. Players: tap the same decision on your phone.', '선택지별로 손을 들게 해 세고, 이긴 선택지를 누르세요. 플레이어도 같은 결정을 휴대폰에서 누르세요.')}</p>
+    <div class="opts">${['A', 'B', 'C'].map(o => `<button type="button" class="opt" data-act="vote" data-v="${o}" aria-pressed="${v === o}"><b>${o}</b><span>${T(R.opts[o])}</span></button>`).join('')}</div>`;
+  } else if (p.k === 'guess') {
+    body = `<h2>${t('Final accusations', '최종 추리')}</h2><p class="dilemma">${t('On your phone, guess the role of every other seat, then lock in. Think back: who argued from numbers and happiness, from rules and dignity, from feelings, or from self-interest?', '휴대폰에서 다른 모든 자리의 역할을 추측하고 확정하세요. 떠올려 보세요: 누가 숫자와 행복으로, 규칙과 존엄으로, 감정으로, 혹은 자기 이익으로 논증했나요?')}</p>
+    <div class="grid2">${SYSKEYS.map(k => `<div class="panel row" style="flex-wrap:nowrap">${emblem(k, 48)}<div><b>${sysName(k)}</b><div class="muted" style="font-size:14px">${T(SYS[k].sub)}</div></div></div>`).join('')}</div>`;
+  } else if (p.k === 'reveal') {
+    const rs = roles(H.code);
+    body = `<h2>${t('The reveal', '정체 공개')}</h2><p class="dilemma">${t('Click each seat to flip it. Save the Soldier for last.', '자리를 하나씩 눌러 뒤집으세요. 솔저는 마지막에 공개하세요.')}</p>
+    <div class="seatlist">${rs.map((k, i) => H.flips[i] ? `<div class="seat flip" style="border:2px solid ${SYS[k].color};cursor:default"><div class="row" style="flex-wrap:nowrap">${emblem(k, 44)}<div><b style="font-size:18px">${seatLabel(i)}</b>${sysName(k)}</div></div></div>` : `<button type="button" class="seat flip" data-act="flip" data-v="${i}"><b>${i + 1}</b>${seatLabel(i)}<div class="muted">${ti('click to flip', '눌러서 공개')}</div></button>`).join('')}</div>
+    <div class="nav"><button class="btn" data-act="flip-all">${ti('Flip all', '모두 공개')}</button></div>
+    <div class="panel" style="margin-top:18px"><p style="margin:0 0 8px">${t('Players: now tap "Show my results" on your phone.', '플레이어: 이제 휴대폰에서 "내 결과 보기"를 누르세요.')}</p><p style="margin:0">${t('Show of hands: who guessed the Soldier correctly? If fewer than half did, the Soldier wins.', '손 들기: 솔저를 맞힌 사람? 절반 미만이면 솔저가 이깁니다.')}</p></div>`;
+  } else if (p.k === 'log') {
+    const sc = H.scores || [];
+    const ranked = Array.from({ length: H.n }, (_, i) => i).filter(i => sc[i] !== undefined && sc[i] !== '').sort((a, b) => sc[b] - sc[a]);
+    body = `<h2>${t('Scores and game log', '점수와 게임 로그')}</h2>
+    <div class="grid2"><div class="panel"><h3>${t('Scoreboard', '점수판')}</h3><p class="muted">${t('Each player reads out their correct guesses.', '각 플레이어가 맞힌 개수를 말해 주세요.')}</p>
+    <div class="seatlist">${Array.from({ length: H.n }, (_, i) => `<div><label for="sc${i}" style="margin:0 0 4px">${seatLabel(i)}</label><input type="text" inputmode="numeric" id="sc${i}" data-score="${i}" value="${esc(sc[i] ?? '')}"></div>`).join('')}</div>
+    ${ranked.length ? `<table style="margin-top:14px"><tbody>${ranked.map((i, j) => `<tr><td>${j + 1}</td><td>${seatLabel(i)}</td><td class="n">${esc(sc[i])}</td></tr>`).join('')}</tbody></table>` : ''}</div>
+    <div class="panel"><h3>${t('5 minutes: write your game log', '5분: 게임 로그 작성')}</h3><p class="muted">${t('Your phone shows your recap and these questions with a Copy button.', '휴대폰에 내 기록과 이 질문들이 복사 버튼과 함께 나옵니다.')}</p><ol>${LOG.map(x => `<li style="margin-bottom:10px">${T(x)}</li>`).join('')}</ol></div></div>`;
+  }
+  return `${bar}${body}<div class="nav">
+    <button class="btn" data-act="h-prev" ${H.i === 0 ? 'disabled' : ''}>${ti('Back', '이전')}</button>
+    ${H.i < ph.length - 1 ? `<button class="btn primary" data-act="h-next">${p.k === 'lobby' ? ti('Start game', '게임 시작') : ti('Next step', '다음 단계')}</button>` : ''}
+    ${p.d ? `<button class="btn" data-act="h-reset">${ti('Restart timer', '타이머 재시작')}</button>` : ''}
+    <button class="btn" data-act="h-quit">${ti('End game', '게임 종료')}</button></div>`;
+}
+
+/* ---------- PLAYER ---------- */
+function stepsFor() { const s = ['role']; for (let r = 0; r < NR; r++) s.push('hand' + r, 'played' + r, 'group' + r); s.push('guess', 'wait', 'results'); return s; }
+function vJoin() {
+  const c = (ui.code || '').toUpperCase(), ok = validCode(c);
+  return `<h2>${t('Join a game', '게임 참가')}</h2>
+  <label for="jc">${ti('Game code (on the host\'s screen)', '게임 코드 (진행자 화면에 있음)')}</label><input type="text" id="jc" class="codein" maxlength="5" autocomplete="off" value="${esc(c)}" placeholder="ABCD7">
+  ${c.length === 5 && !ok ? `<p class="note" style="color:var(--red)">${t('That code does not look right. It is 4 letters and 1 number.', '코드가 올바르지 않아요. 영문 4자 + 숫자 1자입니다.')}</p>` : ''}
+  ${ok ? `<label>${ti('Your seat number', '내 자리 번호')}</label><div class="seg" role="group">${Array.from({ length: nOf(c) }, (_, i) => `<button type="button" data-act="seat" data-v="${i}" aria-pressed="${ui.seat === i}">${i + 1}</button>`).join('')}</div>
+  <label for="jn">${ti('Your name', '이름')}</label><input type="text" id="jn" maxlength="20" value="${esc(ui.name || '')}">
+  <div class="nav"><button class="btn primary" data-act="join-go" ${ui.seat === undefined ? 'disabled' : ''}>${ti('Enter the shelter', '쉼터 입장')}</button></div>` : ''}`;
+}
+function roleCard(k) {
+  return `<div class="rolecard" style="border-color:${SYS[k].color}">${emblem(k)}<h2 style="color:${SYS[k].color}">${sysName(k)}</h2><div class="muted">${T(SYS[k].sub)}</div>
+  <ul>${SYS[k].sheet.map(x => `<li>${T(x)}</li>`).join('')}</ul>
+  <div class="stake" style="border-color:${SYS[k].color};background:transparent"><b style="color:${SYS[k].color}">${ti('Your goal', '목표')}</b><p style="margin:6px 0 0">${T(k === 'S' ? GOAL.soldier : GOAL.real)}</p></div></div>`;
+}
+const cardHTML = (c, attrs = '', cls = '') => `<${cls ? 'div' : 'button type="button"'} class="acard ${cls}" ${attrs}><span class="tag">${ti('Supports ' + c.o, c.o + ' 지지')}</span><div>${T(c)}</div></${cls ? 'div' : 'button'}>`;
+function vPlayer() {
+  const steps = stepsFor(), st = steps[P.step], rs = roles(P.code), me = rs[P.seat];
+  const head = `<div class="row" style="justify-content:space-between;margin-bottom:18px"><div><b>${ti('Seat ' + (P.seat + 1), (P.seat + 1) + '번 자리')}${P.name ? ' · ' + esc(P.name) : ''}</b><div class="muted" style="font-size:14px">${ti('Game', '게임')} ${esc(P.code)}</div></div>
+  ${st !== 'role' && st !== 'results' ? `<button class="btn" data-act="peek">${ti('My role', '내 역할')}</button>` : ''}</div>`;
+  let body = '';
+  const r = +st.slice(-1), R = ROUNDS[r];
+  if (st === 'role') {
+    body = ui.roleOpen ? roleCard(me) + `<div class="nav"><button class="btn" data-act="role-hide">${ti('Hide', '숨기기')}</button><button class="btn primary" data-act="p-next">${ti('Ready for Round 1', '1라운드 준비 완료')}</button></div>`
+      : `<button type="button" class="cover" data-act="role-show"><span><b style="font-family:'Black Han Sans';font-size:28px;font-weight:400">${t('Your secret role', '너의 비밀 역할')}</b><br>${t('Tap to reveal. Keep your screen private.', '눌러서 확인하세요. 화면을 숨기세요.')}</span></button>`;
+  } else if (st.startsWith('hand')) {
+    const h = hand(P.code, P.seat, r);
+    if (!P.handStart[r]) { P.handStart[r] = Date.now(); save(); }
+    body = `<h2>${T(R.title)}</h2><p>${T(R.text)}</p>${optList(R, 'small')}
+    ${me === 'S' ? `<div class="stake"><b>${ti('Your secret stake', '비밀 이해관계')}</b><p style="margin:6px 0 0">${T(R.stake)}</p></div>` : ''}
+    <h3 style="margin-top:26px">${t('Pick the ONE card that fits your role', '네 역할에 맞는 카드 한 장을 고르세요')}</h3><p class="muted">${t('Two of these are traps.', '두 장은 함정입니다.')} <span data-clock="auto"></span></p>
+    <div class="hand">${h.map(c => cardHTML(c, `data-act="pick" data-v="${c.id}" aria-pressed="${ui.pick === c.id}"`)).join('')}</div>
+    <div class="nav"><button class="btn primary" data-act="play" ${ui.pick ? '' : 'disabled'}>${ti('Play this card', '이 카드 내기')}</button></div>`;
+  } else if (st.startsWith('played')) {
+    body = `<h2>${t('Read this aloud when your seat is called', '내 자리가 불리면 이것을 소리 내어 읽으세요')}</h2>${cardHTML(cardById(P.played[r]), '', 'big')}
+    <p class="note">${t('Read the English if you can. The Korean is there to help you understand.', '가능하면 영어로 읽으세요. 한국어는 이해를 돕기 위한 것입니다.')}</p>
+    <div class="nav"><button class="btn primary" data-act="p-next">${ti('Go to the vote', '투표로')}</button></div>`;
+  } else if (st.startsWith('group')) {
+    body = `<h2>${t('What did the council decide?', '의회는 무엇을 결정했나요?')}</h2><p class="muted">${t('Tap the option the table chose by show of hands.', '테이블이 손 들기로 고른 선택지를 누르세요.')}</p>
+    <div class="opts">${['A', 'B', 'C'].map(o => `<button type="button" class="opt" data-act="group" data-v="${o}" aria-pressed="${P.group[r] === o}"><b>${o}</b><span>${T(R.opts[o])}</span></button>`).join('')}</div>
+    <div class="nav"><button class="btn primary" data-act="p-next" ${P.group[r] ? '' : 'disabled'}>${r < NR - 1 ? ti('Next round', '다음 라운드') : ti('Final accusations', '최종 추리')}</button></div>`;
+  } else if (st === 'guess') {
+    const others = rs.map((_, i) => i).filter(i => i !== P.seat);
+    body = `<h2>${t('Who was who?', '누가 누구였을까?')}</h2><p class="muted">${t('Guess each seat. You can pick the same role more than once.', '자리마다 추측하세요. 같은 역할을 여러 번 골라도 됩니다.')}</p>
+    <div class="grid2">${others.map(i => `<div class="panel"><b>${ti('Seat ' + (i + 1), (i + 1) + '번 자리')}</b><div class="chips">${SYSKEYS.map(k => `<button type="button" class="chip" data-act="g" data-s="${i}" data-v="${k}" aria-pressed="${P.guess[i] === k}">${Ti(SYS[k].name)}</button>`).join('')}</div></div>`).join('')}</div>
+    <div class="nav"><button class="btn primary" data-act="p-next" ${others.every(i => P.guess[i]) ? '' : 'disabled'}>${ti('Lock in guesses', '추측 확정')}</button></div>`;
+  } else if (st === 'wait') {
+    body = `<h2>${t('Guesses locked', '추측 확정됨')}</h2><p class="dilemma">${t('Watch the host flip the seats. When the host says so, tap below to see your results.', '진행자가 자리를 공개하는 것을 보세요. 진행자가 말하면 아래를 눌러 결과를 확인하세요.')}</p>
+    <div class="nav"><button class="btn primary" data-act="p-next">${ti('Show my results', '내 결과 보기')}</button></div>`;
+  } else if (st === 'results') body = vResults(rs, me);
+  return head + body;
+}
+function recapText(rs, me, right) {
+  const L = o => lang === 'ko' ? o.ko : lang === 'en' ? o.en : o.en + ' / ' + o.ko;
+  let s = `Secret Philosopher: Outbreak, game ${P.code}, seat ${P.seat + 1}${P.name ? ' (' + P.name + ')' : ''}\nMy role: ${L(SYS[me].name)}\n\n`;
+  for (let r = 0; r < NR; r++) { const c = cardById(P.played[r]); s += `${L(ROUNDS[r].title)}\n- Card I played (supports ${c.o}, really ${L(SYS[c.sys].name)}): "${c.en}"\n- Council decision: ${P.group[r]}\n\n`; }
+  s += 'My guesses:\n' + rs.map((k, i) => i === P.seat ? '' : `- Seat ${i + 1}: guessed ${L(SYS[P.guess[i]].name)}, actually ${L(SYS[k].name)} ${P.guess[i] === k ? '✓' : '✗'}\n`).join('');
+  s += `\nCorrect guesses: ${right} of ${rs.length - 1}\n\nGame log questions:\n` + LOG.map((x, i) => `${i + 1}. ${L(x)}`).join('\n');
+  return s;
+}
+function vResults(rs, me) {
+  const right = rs.filter((k, i) => i !== P.seat && P.guess[i] === k).length;
+  const sIdx = rs.indexOf('S'), caught = me !== 'S' && P.guess[sIdx] === 'S';
+  return `<div class="grid2"><div>${roleCard(me)}</div><div class="panel"><span class="muted">${ti('Correct guesses', '맞힌 추측')}</span><div class="score">${right}<span style="font-size:.4em;color:var(--mute)"> / ${rs.length - 1}</span></div>
+  <p style="margin-top:14px">${me === 'S' ? t('You were the Soldier. You win if fewer than half the table guessed you. Watch the host\'s show of hands.', '너는 솔저였다. 테이블의 절반 미만이 너를 맞히면 네가 이긴다. 진행자의 손 들기를 보라.') : caught ? t('You caught the Soldier!', '솔저를 잡았다!') : t('The Soldier fooled you this time.', '이번에는 솔저에게 속았다.')}</p>
+  <p class="muted">${t('Read your number aloud when the host asks.', '진행자가 물으면 숫자를 말해 주세요.')}</p></div></div>
+  <h2 style="margin-top:30px">${t('Who was who', '정체')}</h2>
+  <div class="scroll"><table><thead><tr><th>${ti('Seat', '자리')}</th><th>${ti('Your guess', '내 추측')}</th><th>${ti('Truth', '정답')}</th></tr></thead><tbody>${rs.map((k, i) => `<tr><td>${i + 1}${i === P.seat ? ' ' + ti('(you)', '(나)') : ''}</td><td>${i === P.seat ? '' : sysName(P.guess[i]) + (P.guess[i] === k ? ' ✓' : ' ✗')}</td><td><span class="dot" style="background:${SYS[k].color}"></span>${sysName(k)}</td></tr>`).join('')}</tbody></table></div>
+  <h2 style="margin-top:30px">${t('Your cards', '내 카드')}</h2>
+  ${ROUNDS.map((R, r) => { const c = cardById(P.played[r]), ok = me === 'S' ? c.sys === 'S' || c.o === R.stake.opt : c.sys === me; return `<div class="panel" style="margin-bottom:12px"><h3>${T(R.title)}</h3>${cardHTML(c, '', 'flat')}<p class="note">${t('This card really belonged to: ', '이 카드의 실제 역할: ')}<span class="dot" style="background:${SYS[c.sys].color}"></span><b>${sysName(c.sys)}</b> ${ok ? '✓' : '✗'}${c.f ? ` · ${t('Fallacy: ', '오류: ')}${Ti(c.f)}` : ''}</p><p class="note">${t('Council decided: ', '의회 결정: ')}<b>${P.group[r]}</b></p></div>`; }).join('')}
+  <h2 style="margin-top:30px">${t('Game log', '게임 로그')}</h2><ol>${LOG.map(x => `<li style="margin-bottom:10px">${T(x)}</li>`).join('')}</ol>
+  <p class="muted">${t('Copy your recap and the questions, then answer them in your own words.', '기록과 질문을 복사한 뒤 자기 말로 답하세요.')}</p>
+  <textarea id="recap" readonly>${esc(recapText(rs, me, right))}</textarea>
+  <div class="nav"><button class="btn primary" data-act="copy">${ti('Copy recap', '기록 복사')}</button><span class="muted" id="copied"></span></div>`;
+}
+
+/* ---------- render + events ---------- */
+function render() {
+  document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
+  document.documentElement.lang = lang === 'ko' ? 'ko' : 'en';
+  if (view === 'host' && !H) view = 'home';
+  if (view === 'player' && !P) view = 'home';
+  app.innerHTML = view === 'hsetup' ? vHostSetup() : view === 'host' ? vHost() : view === 'join' ? vJoin() : view === 'player' ? vPlayer() : vHome();
+  sheet.innerHTML = ui.peek && P ? `<div class="sheet" data-act="unpeek"><div>${roleCard(roles(P.code)[P.seat])}<div class="nav"><button class="btn primary" data-act="unpeek">${ti('Close', '닫기')}</button></div></div></div>` : '';
+  tick();
+}
+function enterPhase() { const p = phasesFor(H.n)[H.i]; H.end = p.d ? Date.now() + p.d * 1000 : null; if (p.k === 'cards') { H.turn = 0; H.turnEnd = Date.now() + 30000; } if (p.k !== 'lobby' && !H.start) H.start = Date.now(); }
+document.addEventListener('click', e => {
+  const lb = e.target.closest('[data-lang]');
+  if (lb) { lang = lb.dataset.lang; save(); render(); return; }
+  if (e.target.closest('#home')) { go('home'); return; }
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  const a = el.dataset.act, v = el.dataset.v;
+  if (a === 'unpeek') { if (e.target.closest('.sheet>div') && !e.target.closest('button')) return; ui.peek = false; render(); return; }
+  if (a === 'host-new') { ui.n = 7; ui.names = []; go('hsetup'); return; }
+  if (a === 'host-resume') { go('host'); return; }
+  if (a === 'setn') { ui.n = +v; render(); return; }
+  if (a === 'host-create') { const n = ui.n || 7; H = { code: newCode(n), n, names: (ui.names || []).slice(0, n), i: 0, votes: [], flips: {}, turn: 0, scores: [] }; go('host'); return; }
+  if (a === 'join') { ui.code = ''; ui.seat = undefined; ui.name = ''; go('join'); return; }
+  if (a === 'player-resume') { go('player'); return; }
+  if (a === 'seat') { ui.seat = +v; render(); return; }
+  if (a === 'join-go') { const code = ui.code.toUpperCase(); P = (P && P.code === code && P.seat === ui.seat) ? P : { code, seat: ui.seat, name: ui.name || '', step: 0, played: [], group: [], guess: {}, handStart: [] }; go('player'); return; }
+  if (H && view === 'host') {
+    const ph = phasesFor(H.n);
+    if (a === 'h-next' && H.i < ph.length - 1) { H.i++; enterPhase(); window.scrollTo(0, 0); }
+    else if (a === 'h-prev' && H.i > 0) { H.i--; enterPhase(); }
+    else if (a === 'h-reset') enterPhase();
+    else if (a === 'h-quit') { H = null; save(); go('home'); return; }
+    else if (a === 'turn-next') { H.turn++; H.turnEnd = Date.now() + 20000; }
+    else if (a === 'turn-back' && H.turn > 0) { H.turn--; H.turnEnd = Date.now() + 20000; }
+    else if (a === 'vote') H.votes[ph[H.i].r] = v;
+    else if (a === 'flip') H.flips[+v] = true;
+    else if (a === 'flip-all') for (let i = 0; i < H.n; i++) H.flips[i] = true;
+    save(); render(); return;
+  }
+  if (P && view === 'player') {
+    const st = stepsFor()[P.step], r = +st.slice(-1);
+    if (a === 'role-show') ui.roleOpen = true;
+    else if (a === 'role-hide') ui.roleOpen = false;
+    else if (a === 'peek') ui.peek = true;
+    else if (a === 'pick') ui.pick = v;
+    else if (a === 'play' && ui.pick) { P.played[r] = ui.pick; ui.pick = null; P.step++; window.scrollTo(0, 0); }
+    else if (a === 'group') P.group[r] = v;
+    else if (a === 'g') P.guess[el.dataset.s] = v;
+    else if (a === 'p-next') { P.step = Math.min(P.step + 1, stepsFor().length - 1); window.scrollTo(0, 0); }
+    else if (a === 'copy') { const tx = document.getElementById('recap'); navigator.clipboard?.writeText(tx.value).then(() => { document.getElementById('copied').textContent = lang === 'ko' ? '복사됨' : 'Copied'; }).catch(() => tx.select()); return; }
+    save(); render();
+  }
+});
+document.addEventListener('input', e => {
+  const x = e.target;
+  if (x.dataset.name !== undefined) { ui.names = ui.names || []; ui.names[+x.dataset.name] = x.value; }
+  else if (x.id === 'jc') { const before = validCode((ui.code || '').toUpperCase()); ui.code = x.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); x.value = ui.code; if (validCode(ui.code) !== before || ui.code.length === 5) { render(); const n = document.getElementById('jc'); n.focus(); n.setSelectionRange(5, 5); } }
+  else if (x.id === 'jn') ui.name = x.value;
+  else if (x.dataset.score !== undefined && H) { H.scores[+x.dataset.score] = x.value.replace(/[^\d-]/g, ''); save(); }
+});
+document.addEventListener('change', e => { if (e.target.dataset.score !== undefined) render(); });
+
+function tick() {
+  const now = Date.now();
+  if (view === 'host' && H) {
+    const set = (k, s) => { const c = document.querySelector(`[data-clock="${k}"]`); if (c) { c.querySelector('.v').textContent = fmt(s); c.classList.toggle('over', s <= 0); } };
+    if (H.end) set('phase', (H.end - now) / 1000);
+    if (H.turnEnd) set('turn', (H.turnEnd - now) / 1000);
+    if (H.start) { set('game', (now - H.start) / 1000); const g = document.querySelector('[data-clock="game"]'); if (g) g.classList.toggle('over', now - H.start > 1200000); }
+  }
+  if (view === 'player' && P) {
+    const st = stepsFor()[P.step];
+    if (st && st.startsWith('hand')) {
+      const r = +st.slice(-1), left = AUTO - (now - (P.handStart[r] || now)) / 1000, c = document.querySelector('[data-clock="auto"]');
+      if (left <= 0 && !P.played[r]) { const h = hand(P.code, P.seat, r); P.played[r] = ui.pick || h[Math.floor(Math.random() * 3)].id; ui.pick = null; P.step++; save(); render(); return; }
+      if (c) c.textContent = (lang === 'ko' ? '자동 선택까지 ' : lang === 'en' ? 'Auto-pick in ' : 'Auto-pick 자동 선택 ') + fmt(left);
+    }
+  }
+}
+setInterval(tick, 500);
+render();
+}
+</script>
+</body>
+</html>
